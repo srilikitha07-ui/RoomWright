@@ -765,10 +765,14 @@ def openrouter_generate(prompt, items, source, dest):
             }
         ],
         "modalities": ["image", "text"],
+
+        "max_tokens": 4096,
+
         "image_config": {
             "aspect_ratio": "16:9",
             "image_size": "1K"
         },
+
         "stream": False
     }
 
@@ -794,9 +798,18 @@ def openrouter_generate(prompt, items, source, dest):
 
     if response.status_code != 200:
 
+        try:
+            error_data = response.json()
+            error_message = error_data.get("error", {}).get(
+                "message", "No detailed message available"
+            )
+        except (ValueError, AttributeError):
+            error_message = "Unable to read API error details."
+
         app.logger.warning(
-            "OpenRouter HTTP status %s",
-            response.status_code
+            "OpenRouter HTTP status %s | Error: %s",
+            response.status_code,
+            str(error_message).replace(key, "[REDACTED]")[:1000]
         )
 
         errors = {
@@ -842,7 +855,6 @@ def openrouter_generate(prompt, items, source, dest):
             "No usable image returned. "
             "Check OpenRouter Activity before retrying."
         ) from None
-
 
 # ==========================================
 # AI ROOM VISUALISER
