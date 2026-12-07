@@ -902,20 +902,11 @@ def visualiser():
             )
 
         # Only authorized Google users can generate images.
-
-        allowed_emails = {
-            e.strip().lower()
-            for e in os.getenv("AI_ALLOWED_EMAILS", "").split(",")
-            if e.strip()
-        }
-
-        if session.get("google_email") not in allowed_emails:
-
+        if not session.get("google_email"):
             flash(
-                "AI generation is restricted to authorized Google users."
+                "Please sign in with Google to generate AI images."
             )
-
-            return redirect(url_for("visualiser"))
+            return redirect(url_for("login"))
 
         # Maximum five successful recorded generations per user.
 
